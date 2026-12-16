@@ -31,7 +31,7 @@ updates:
       - dependency-name: node
         update-types: ['version-update:semver-major']
   - package-ecosystem: docker-compose
-    directories: ['/', '/compose']
+    directories: ['/']
     schedule:
       interval: weekly
     ignore:
