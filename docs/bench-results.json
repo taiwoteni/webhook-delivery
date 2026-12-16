@@ -1,0 +1,666 @@
+[
+  {
+    "scenario": {
+      "id": "baseline",
+      "label": "All ten healthy",
+      "isolation": true
+    },
+    "events": 1200,
+    "expected": 12000,
+    "delivered": 12000,
+    "duplicates": 0,
+    "badSignatures": 0,
+    "badReceiverRequests": 0,
+    "ingestFailures": 0,
+    "latency": {
+      "p50": 23,
+      "p95": 50,
+      "p99": 83,
+      "max": 219
+    },
+    "timeline": [
+      {
+        "second": 0,
+        "p99": 115
+      },
+      {
+        "second": 1,
+        "p99": 68
+      },
+      {
+        "second": 2,
+        "p99": 111
+      },
+      {
+        "second": 3,
+        "p99": 105
+      },
+      {
+        "second": 4,
+        "p99": 190
+      },
+      {
+        "second": 5,
+        "p99": 65
+      },
+      {
+        "second": 6,
+        "p99": 51
+      },
+      {
+        "second": 7,
+        "p99": 51
+      },
+      {
+        "second": 8,
+        "p99": 58
+      },
+      {
+        "second": 9,
+        "p99": 43
+      },
+      {
+        "second": 10,
+        "p99": 41
+      },
+      {
+        "second": 11,
+        "p99": 62
+      },
+      {
+        "second": 12,
+        "p99": 43
+      },
+      {
+        "second": 13,
+        "p99": 57
+      },
+      {
+        "second": 14,
+        "p99": 71
+      },
+      {
+        "second": 15,
+        "p99": 41
+      },
+      {
+        "second": 16,
+        "p99": 42
+      },
+      {
+        "second": 17,
+        "p99": 54
+      },
+      {
+        "second": 18,
+        "p99": 44
+      },
+      {
+        "second": 19,
+        "p99": 46
+      },
+      {
+        "second": 20,
+        "p99": 49
+      },
+      {
+        "second": 21,
+        "p99": 100
+      },
+      {
+        "second": 22,
+        "p99": 49
+      },
+      {
+        "second": 23,
+        "p99": 48
+      },
+      {
+        "second": 24,
+        "p99": 60
+      },
+      {
+        "second": 25,
+        "p99": 42
+      },
+      {
+        "second": 26,
+        "p99": 55
+      },
+      {
+        "second": 27,
+        "p99": 58
+      },
+      {
+        "second": 28,
+        "p99": 40
+      },
+      {
+        "second": 29,
+        "p99": 59
+      }
+    ],
+    "sendRate": 40,
+    "seconds": {
+      "send": 30,
+      "drain": 1,
+      "close": 0
+    }
+  },
+  {
+    "scenario": {
+      "id": "failing",
+      "label": "One answers 500 to everything",
+      "bad": "failing",
+      "isolation": true
+    },
+    "events": 1200,
+    "expected": 10800,
+    "delivered": 10800,
+    "duplicates": 0,
+    "badSignatures": 0,
+    "badReceiverRequests": 6,
+    "ingestFailures": 0,
+    "latency": {
+      "p50": 20,
+      "p95": 37,
+      "p99": 49,
+      "max": 141
+    },
+    "timeline": [
+      {
+        "second": 0,
+        "p99": 60
+      },
+      {
+        "second": 1,
+        "p99": 51
+      },
+      {
+        "second": 2,
+        "p99": 44
+      },
+      {
+        "second": 3,
+        "p99": 62
+      },
+      {
+        "second": 4,
+        "p99": 62
+      },
+      {
+        "second": 5,
+        "p99": 43
+      },
+      {
+        "second": 6,
+        "p99": 43
+      },
+      {
+        "second": 7,
+        "p99": 43
+      },
+      {
+        "second": 8,
+        "p99": 38
+      },
+      {
+        "second": 9,
+        "p99": 44
+      },
+      {
+        "second": 10,
+        "p99": 57
+      },
+      {
+        "second": 11,
+        "p99": 57
+      },
+      {
+        "second": 12,
+        "p99": 39
+      },
+      {
+        "second": 13,
+        "p99": 112
+      },
+      {
+        "second": 14,
+        "p99": 39
+      },
+      {
+        "second": 15,
+        "p99": 38
+      },
+      {
+        "second": 16,
+        "p99": 37
+      },
+      {
+        "second": 17,
+        "p99": 36
+      },
+      {
+        "second": 18,
+        "p99": 39
+      },
+      {
+        "second": 19,
+        "p99": 40
+      },
+      {
+        "second": 20,
+        "p99": 38
+      },
+      {
+        "second": 21,
+        "p99": 57
+      },
+      {
+        "second": 22,
+        "p99": 39
+      },
+      {
+        "second": 23,
+        "p99": 46
+      },
+      {
+        "second": 24,
+        "p99": 48
+      },
+      {
+        "second": 25,
+        "p99": 39
+      },
+      {
+        "second": 26,
+        "p99": 55
+      },
+      {
+        "second": 27,
+        "p99": 56
+      },
+      {
+        "second": 28,
+        "p99": 49
+      },
+      {
+        "second": 29,
+        "p99": 42
+      }
+    ],
+    "sendRate": 40,
+    "seconds": {
+      "send": 30,
+      "drain": 1,
+      "close": 0
+    }
+  },
+  {
+    "scenario": {
+      "id": "failing-off",
+      "label": "One answers 500 to everything",
+      "bad": "failing",
+      "isolation": false
+    },
+    "events": 1200,
+    "expected": 10800,
+    "delivered": 10800,
+    "duplicates": 0,
+    "badSignatures": 0,
+    "badReceiverRequests": 1513,
+    "ingestFailures": 0,
+    "latency": {
+      "p50": 26,
+      "p95": 67,
+      "p99": 116,
+      "max": 279
+    },
+    "timeline": [
+      {
+        "second": 0,
+        "p99": 92
+      },
+      {
+        "second": 1,
+        "p99": 111
+      },
+      {
+        "second": 2,
+        "p99": 155
+      },
+      {
+        "second": 3,
+        "p99": 228
+      },
+      {
+        "second": 4,
+        "p99": 130
+      },
+      {
+        "second": 5,
+        "p99": 130
+      },
+      {
+        "second": 6,
+        "p99": 122
+      },
+      {
+        "second": 7,
+        "p99": 47
+      },
+      {
+        "second": 8,
+        "p99": 95
+      },
+      {
+        "second": 9,
+        "p99": 58
+      },
+      {
+        "second": 10,
+        "p99": 70
+      },
+      {
+        "second": 11,
+        "p99": 46
+      },
+      {
+        "second": 12,
+        "p99": 47
+      },
+      {
+        "second": 13,
+        "p99": 71
+      },
+      {
+        "second": 14,
+        "p99": 67
+      },
+      {
+        "second": 15,
+        "p99": 55
+      },
+      {
+        "second": 16,
+        "p99": 67
+      },
+      {
+        "second": 17,
+        "p99": 61
+      },
+      {
+        "second": 18,
+        "p99": 52
+      },
+      {
+        "second": 19,
+        "p99": 47
+      },
+      {
+        "second": 20,
+        "p99": 112
+      },
+      {
+        "second": 21,
+        "p99": 74
+      },
+      {
+        "second": 22,
+        "p99": 74
+      },
+      {
+        "second": 23,
+        "p99": 61
+      },
+      {
+        "second": 24,
+        "p99": 46
+      },
+      {
+        "second": 25,
+        "p99": 43
+      },
+      {
+        "second": 26,
+        "p99": 45
+      },
+      {
+        "second": 27,
+        "p99": 44
+      },
+      {
+        "second": 28,
+        "p99": 46
+      },
+      {
+        "second": 29,
+        "p99": 46
+      }
+    ],
+    "sendRate": 40,
+    "seconds": {
+      "send": 30,
+      "drain": 1,
+      "close": 0
+    }
+  },
+  {
+    "scenario": {
+      "id": "hanging",
+      "label": "One never answers (10 s timeout)",
+      "bad": "hanging",
+      "isolation": true
+    },
+    "events": 1200,
+    "expected": 10800,
+    "delivered": 10800,
+    "duplicates": 0,
+    "badSignatures": 0,
+    "badReceiverRequests": 13,
+    "ingestFailures": 0,
+    "latency": {
+      "p50": 22,
+      "p95": 43,
+      "p99": 70,
+      "max": 250
+    },
+    "timeline": [
+      {
+        "second": 0,
+        "p99": 72
+      },
+      {
+        "second": 1,
+        "p99": 58
+      },
+      {
+        "second": 2,
+        "p99": 70
+      },
+      {
+        "second": 3,
+        "p99": 60
+      },
+      {
+        "second": 4,
+        "p99": 49
+      },
+      {
+        "second": 5,
+        "p99": 43
+      },
+      {
+        "second": 6,
+        "p99": 44
+      },
+      {
+        "second": 7,
+        "p99": 42
+      },
+      {
+        "second": 8,
+        "p99": 43
+      },
+      {
+        "second": 9,
+        "p99": 77
+      },
+      {
+        "second": 10,
+        "p99": 41
+      },
+      {
+        "second": 11,
+        "p99": 40
+      },
+      {
+        "second": 12,
+        "p99": 112
+      },
+      {
+        "second": 13,
+        "p99": 56
+      },
+      {
+        "second": 14,
+        "p99": 43
+      },
+      {
+        "second": 15,
+        "p99": 48
+      },
+      {
+        "second": 16,
+        "p99": 58
+      },
+      {
+        "second": 17,
+        "p99": 60
+      },
+      {
+        "second": 18,
+        "p99": 46
+      },
+      {
+        "second": 19,
+        "p99": 70
+      },
+      {
+        "second": 20,
+        "p99": 44
+      },
+      {
+        "second": 21,
+        "p99": 45
+      },
+      {
+        "second": 22,
+        "p99": 185
+      },
+      {
+        "second": 23,
+        "p99": 86
+      },
+      {
+        "second": 24,
+        "p99": 52
+      },
+      {
+        "second": 25,
+        "p99": 91
+      },
+      {
+        "second": 26,
+        "p99": 49
+      },
+      {
+        "second": 27,
+        "p99": 41
+      },
+      {
+        "second": 28,
+        "p99": 47
+      },
+      {
+        "second": 29,
+        "p99": 67
+      }
+    ],
+    "sendRate": 40,
+    "seconds": {
+      "send": 30,
+      "drain": 1,
+      "close": 0
+    }
+  },
+  {
+    "scenario": {
+      "id": "hanging-off",
+      "label": "One never answers (10 s timeout)",
+      "bad": "hanging",
+      "isolation": false
+    },
+    "events": 1200,
+    "expected": 10800,
+    "delivered": 3046,
+    "duplicates": 0,
+    "badSignatures": 0,
+    "badReceiverRequests": 384,
+    "ingestFailures": 0,
+    "latency": {
+      "p50": 17636,
+      "p95": 44180,
+      "p99": 44921,
+      "max": 45656
+    },
+    "timeline": [
+      {
+        "second": 0,
+        "p99": 47
+      },
+      {
+        "second": 1,
+        "p99": 8806
+      },
+      {
+        "second": 2,
+        "p99": 17766
+      },
+      {
+        "second": 3,
+        "p99": 18007
+      },
+      {
+        "second": 4,
+        "p99": 26832
+      },
+      {
+        "second": 5,
+        "p99": 35939
+      },
+      {
+        "second": 6,
+        "p99": 44570
+      },
+      {
+        "second": 7,
+        "p99": 45470
+      },
+      {
+        "second": 8,
+        "p99": 44723
+      },
+      {
+        "second": 9,
+        "p99": 44038
+      }
+    ],
+    "sendRate": 40,
+    "seconds": {
+      "send": 30,
+      "drain": 30,
+      "close": 0.5
+    }
+  }
+]

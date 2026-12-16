@@ -1,0 +1,7 @@
+# Dependencies whose install scripts are reviewed and not needed. All three come in through Testcontainers:
+# cpu-features is an optional ssh2 speed-up, ssh2 is only for remote Docker hosts, protobufjs's script is a
+# version check. pnpm refuses to install until every build script is either allowed or listed here.
+allowBuilds:
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

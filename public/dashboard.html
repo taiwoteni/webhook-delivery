@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>webhook-delivery</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f7f5;
+        --panel: #ffffff;
+        --line: #e4e4e0;
+        --ink: #1d1d1b;
+        --muted: #6b6b66;
+        --good: #1f7a4d;
+        --warn: #9a6200;
+        --bad: #b42318;
+        --accent: #2b59c3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121211;
+          --panel: #1b1b1a;
+          --line: #2e2e2b;
+          --ink: #ececea;
+          --muted: #9a9a94;
+          --good: #4cc38a;
+          --warn: #e0a43a;
+          --bad: #f97066;
+          --accent: #7ea2ff;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.45 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      main {
+        display: grid;
+        gap: 20px;
+        padding: 20px 24px 40px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .tile,
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .tile .value {
+        font-size: 26px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .tile .label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 20px;
+      }
+      @media (max-width: 900px) {
+        .split,
+        .tiles {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 500;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .url {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .state {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .good {
+        color: var(--good);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      button {
+        font: inherit;
+        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--accent);
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button:disabled {
+        color: var(--muted);
+        cursor: default;
+        border-color: var(--line);
+      }
+      #feed {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 520px;
+        overflow: auto;
+        font-variant-numeric: tabular-nums;
+      }
+      #feed li {
+        display: grid;
+        grid-template-columns: 64px 110px minmax(0, 1fr) 60px;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      #live {
+        font-size: 12px;
+      }
+      .empty {
+        color: var(--muted);
+        padding: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>webhook-delivery</h1>
+      <span id="live" class="state muted">○ Connecting</span>
+    </header>
+    <main>
+      <div class="tiles">
+        <div class="tile">
+          <div class="value" id="t-ok">–</div>
+          <div class="label">Succeeded, last minute</div>
+        </div>
+        <div class="tile">
+          <div class="value" id="t-failed">–</div>
+          <div class="label">Failed attempts, last minute</div>
+        </div>
+        <div class="tile">
+          <div class="value" id="t-pending">–</div>
+          <div class="label">Waiting (pending and in flight)</div>
+        </div>
+        <div class="tile">
+          <div class="value" id="t-dead">–</div>
+          <div class="label">Dead-letter queue</div>
+        </div>
+      </div>
+
+      <section>
+        <h2>Endpoints</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Endpoint</th>
+              <th>Circuit</th>
+              <th class="num">Pending</th>
+              <th class="num">In flight</th>
+              <th class="num">Dead</th>
+              <th class="num">OK / min</th>
+              <th class="num">Failed / min</th>
+              <th class="num">p50</th>
+              <th class="num">p95</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="endpoints"></tbody>
+        </table>
+        <p class="empty" id="no-endpoints" hidden>
+          No endpoints yet. Register one with POST /api/endpoints.
+        </p>
+      </section>
+
+      <div class="split">
+        <section>
+          <h2>Dead-letter queue</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Event</th>
+                <th>Endpoint</th>
+                <th>Last error</th>
+                <th class="num">Tries</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="dead"></tbody>
+          </table>
+          <p class="empty" id="no-dead" hidden>Nothing in the dead-letter queue.</p>
+        </section>
+        <section>
+          <h2>Live attempts</h2>
+          <p class="sub" id="dropped" hidden></p>
+          <ul id="feed"></ul>
+          <p class="empty" id="no-feed">Attempts appear here as they happen.</p>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      // Every value is set with textContent, never as HTML: URLs and receiver errors come from outside.
+      const $ = (id) => document.getElementById(id);
+      const names = new Map();
+      let dropped = 0;
+
+      function el(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        if (className) node.className = className;
+        return node;
+      }
+
+      // Status is never colour alone: each state has a symbol and a word.
+      const CIRCUIT = {
+        closed: ['●', 'Closed', 'good'],
+        half_open: ['◐', 'Half-open', 'warn'],
+        open: ['○', 'Open', 'bad'],
+      };
+      const OUTCOME = {
+        succeeded: ['✓', 'OK', 'good'],
+        retrying: ['↻', 'Retry', 'warn'],
+        dead: ['✕', 'Dead', 'bad'],
+      };
+      function badge([symbol, word, tone]) {
+        const span = el('span', `${symbol} ${word}`, `state ${tone}`);
+        return span;
+      }
+      function short(id) {
+        return id.slice(-6);
+      }
+      function endpointName(id) {
+        return names.get(id) ?? short(id);
+      }
+      const fmt = new Intl.NumberFormat();
+      const ms = (value) =>
+        value === null || value === undefined ? '–' : `${fmt.format(value)} ms`;
+      const time = (iso) => new Date(iso).toLocaleTimeString([], { hour12: false });
+
+      async function api(path, options) {
+        const response = await fetch(path, { credentials: 'same-origin', ...options });
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+        return response.json();
+      }
+
+      function renderStats({ endpoints }) {
+        let ok = 0,
+          failed = 0,
+          waiting = 0,
+          dead = 0;
+        const body = $('endpoints');
+        body.replaceChildren();
+        for (const e of endpoints) {
+          let host = e.url;
+          try {
+            host = new URL(e.url).host;
+          } catch {}
+          names.set(e.id, e.description || host);
+          ok += e.succeeded_1m;
+          failed += e.failed_1m;
+          waiting += e.pending + e.in_flight;
+          dead += e.dead;
+
+          const row = el('tr');
+          const name = el('td');
+          name.append(el('div', e.description || host), el('div', e.url, 'url sub'));
+          if (e.disabled) name.append(el('div', 'Disabled', 'sub'));
+          const circuit = el('td');
+          circuit.append(badge(CIRCUIT[e.breaker?.state ?? 'closed']));
+          if (e.breaker?.state === 'open' && e.breaker.openUntil) {
+            const seconds = Math.max(0, Math.round((e.breaker.openUntil - Date.now()) / 1000));
+            circuit.append(el('div', `probe in ${seconds}s`, 'sub'));
+          }
+          const replay = el('button', 'Replay dead');
+          replay.disabled = e.dead === 0;
+          replay.addEventListener('click', async () => {
+            replay.disabled = true;
+            try {
+              const result = await api(`/api/endpoints/${e.id}/replay`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ from: '1970-01-01T00:00:00Z', statuses: ['dead'] }),
+              });
+              replay.textContent = `Replayed ${result.replayed}`;
+              void loadDead();
+            } catch (error) {
+              replay.textContent = `Failed: ${error.message}`;
+            }
+          });
+          const actions = el('td');
+          actions.append(replay);
+          row.append(
+            name,
+            circuit,
+            el('td', fmt.format(e.pending), 'num'),
+            el('td', fmt.format(e.in_flight), 'num'),
+            el('td', fmt.format(e.dead), 'num'),
+            el('td', fmt.format(e.succeeded_1m), 'num'),
+            el('td', fmt.format(e.failed_1m), `num ${e.failed_1m > 0 ? 'bad' : ''}`),
+            el('td', ms(e.p50_ms), 'num'),
+            el('td', ms(e.p95_ms), 'num'),
+            actions,
+          );
+          body.append(row);
+        }
+        $('no-endpoints').hidden = endpoints.length > 0;
+        $('t-ok').textContent = fmt.format(ok);
+        $('t-failed').textContent = fmt.format(failed);
+        $('t-pending').textContent = fmt.format(waiting);
+        $('t-dead').textContent = fmt.format(dead);
+      }
+
+      async function loadDead() {
+        try {
+          const rows = await api('/api/deliveries?status=dead&limit=20');
+          const body = $('dead');
+          body.replaceChildren();
+          for (const d of rows) {
+            const row = el('tr');
+            const button = el('button', 'Replay');
+            button.addEventListener('click', async () => {
+              button.disabled = true;
+              try {
+                await api(`/api/deliveries/${d.id}/replay`, { method: 'POST' });
+                button.textContent = 'Queued';
+              } catch (error) {
+                button.textContent = error.message;
+              }
+            });
+            const actions = el('td');
+            actions.append(button);
+            row.append(
+              el('td', time(d.completed_at ?? d.created_at), 'sub'),
+              el('td', d.event_type),
+              el('td', endpointName(d.endpoint_id)),
+              el(
+                'td',
+                d.last_error ?? (d.last_status_code ? `HTTP ${d.last_status_code}` : '–'),
+                'sub',
+              ),
+              el('td', d.attempt_count, 'num'),
+              actions,
+            );
+            body.append(row);
+          }
+          $('no-dead').hidden = rows.length > 0;
+        } catch {}
+      }
+
+      function addAttempt(item) {
+        const list = $('feed');
+        const row = el('li');
+        const result = item.status_code ? `HTTP ${item.status_code}` : (item.error ?? '');
+        row.append(
+          el('span', time(item.at), 'muted'),
+          el('span', endpointName(item.endpoint_id)),
+          (() => {
+            const cell = el('span');
+            cell.append(
+              badge(OUTCOME[item.outcome]),
+              el('span', ` #${item.attempt} ${result}`, 'muted'),
+            );
+            return cell;
+          })(),
+          el('span', ms(item.duration_ms), 'muted'),
+        );
+        list.prepend(row);
+        while (list.children.length > 100) list.lastChild.remove();
+        $('no-feed').hidden = true;
+      }
+
+      function connect() {
+        const source = new EventSource('/api/stream');
+        source.addEventListener('open', () => {
+          $('live').replaceChildren(badge(['●', 'Live', 'good']));
+        });
+        source.addEventListener('error', () => {
+          $('live').replaceChildren(badge(['○', 'Reconnecting', 'warn']));
+        });
+        source.addEventListener('stats', (message) => renderStats(JSON.parse(message.data)));
+        source.addEventListener('attempt', (message) => addAttempt(JSON.parse(message.data)));
+        source.addEventListener('breaker', () => void loadDead());
+        source.addEventListener('dropped', (message) => {
+          dropped += JSON.parse(message.data).count;
+          $('dropped').hidden = false;
+          $('dropped').textContent =
+            `Busy: ${fmt.format(dropped)} attempts not shown here (the delivery log has them all).`;
+        });
+      }
+
+      connect();
+      void loadDead();
+      setInterval(loadDead, 5000);
+    </script>
+  </body>
+</html>

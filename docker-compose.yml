@@ -1,0 +1,75 @@
+# The service with Postgres (the queue and the delivery log) and Redis (rate limits and circuit breakers),
+# plus a demo: four receivers that behave differently and a producer, so the dashboard has something to show.
+# The demo is for local use; leave it out of a real deployment.
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    ports:
+      - '${DB_PORT:-5433}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8.12.2-alpine
+    ports:
+      - '${REDIS_PORT:-6380}:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-app}
+      REDIS_URL: redis://redis:6379
+      API_TOKEN: ${API_TOKEN:-local-dev-token-change-me}
+      SECRET_KEY: ${SECRET_KEY:-local-dev-key-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # The demo receivers are on the Compose network, which is private. Keep this off in production.
+      ALLOW_PRIVATE_NETWORKS: 'true'
+      # Short retries, so the demo's "down" receiver reaches the dead-letter queue in minutes. The service's own
+      # defaults are 12 attempts over about 3 hours, and 72 hours before a pending delivery expires.
+      MAX_ATTEMPTS: ${MAX_ATTEMPTS:-4}
+      RETRY_BASE_MS: ${RETRY_BASE_MS:-2000}
+      RETRY_MAX_MS: ${RETRY_MAX_MS:-20000}
+      BREAKER_MAX_OPEN_MS: ${BREAKER_MAX_OPEN_MS:-30000}
+      MAX_DELIVERY_AGE_MS: ${MAX_DELIVERY_AGE_MS:-120000}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    healthcheck:
+      # Alpine's busybox wget is enough for a readiness probe.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/health/ready']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  demo:
+    build: .
+    command: ['node', 'dist/demo/main.js']
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      API_URL: http://app:3000
+      API_TOKEN: ${API_TOKEN:-local-dev-token-change-me}
+      DEMO_EVENTS_PER_SECOND: ${DEMO_EVENTS_PER_SECOND:-3}
+
+volumes:
+  db-data:
